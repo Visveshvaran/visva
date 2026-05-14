@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTEM // Creative Guild — Video · Photo · Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #020408;
+    --bg-deep: #05080f;
+    --bg-panel: #080d1a;
+    --bg-card: #0c1223;
+    --blue-core: #1a6fff;
+    --blue-glow: #4d9fff;
+    --purple-gate: #7c3fff;
+    --purple-mana: #a259ff;
+    --gold-system: #d4a843;
+    --gold-glow: #ffd166;
+    --cyan-skill: #00d4ff;
+    --red-danger: #ff3860;
+    --text-primary: #e8eaf6;
+    --text-secondary: #8892b0;
+    --text-dim: #4a5568;
+    --border-gate: rgba(26,111,255,0.3);
+    --border-system: rgba(212,168,67,0.4);
+    --shadow-blue: 0 0 30px rgba(26,111,255,0.4);
+    --shadow-gold: 0 0 20px rgba(212,168,67,0.3);
+    --shadow-purple: 0 0 40px rgba(124,63,255,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed; top: 0; left: 0;
+    width: 12px; height: 12px;
+    background: var(--cyan-skill);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .15s, height .15s, background .15s;
+    box-shadow: 0 0 10px var(--cyan-skill), 0 0 30px rgba(0,212,255,0.4);
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,212,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all .08s ease;
+  }
+  body:has(a:hover) #cursor, body:has(button:hover) #cursor {
+    width: 20px; height: 20px;
+    background: var(--gold-system);
+    box-shadow: 0 0 15px var(--gold-system);
+  }
+
+  /* ── CANVAS PARTICLES ── */
+  #bg-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── SCROLL PROGRESS ── */
+  #scroll-bar {
+    position: fixed; top: 0; left: 0;
+    height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--blue-core), var(--purple-mana), var(--gold-system));
+    z-index: 1000;
+    transition: width .1s;
+    box-shadow: 0 0 8px var(--blue-glow);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%;
+    padding: 16px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(2,4,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-gate);
+    z-index: 900;
+    animation: slideDown .6s ease forwards;
+  }
+  @keyframes slideDown { from { transform:translateY(-100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--blue-glow);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px var(--blue-core);
+    position: relative;
+  }
+  .nav-logo span { color: var(--gold-system); }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .78rem;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color .3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--cyan-skill);
+    transition: width .3s;
+    box-shadow: 0 0 6px var(--cyan-skill);
+  }
+  .nav-links a:hover { color: var(--cyan-skill); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-status {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .7rem;
+    color: var(--gold-system);
+    letter-spacing: 2px;
+    border: 1px solid var(--border-system);
+    padding: 4px 12px;
+    animation: pulse-border 2s infinite;
+  }
+  @keyframes pulse-border {
+    0%,100% { border-color: rgba(212,168,67,0.4); box-shadow: none; }
+    50% { border-color: rgba(212,168,67,0.9); box-shadow: 0 0 10px rgba(212,168,67,0.3); }
+  }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+
+  .system-boot {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: 4px;
+    color: var(--cyan-skill);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp .6s .4s ease forwards;
+  }
+  .system-boot::before { content: '[ '; }
+  .system-boot::after { content: ' ]'; }
+
+  .hero-rank {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900;
+    line-height: .9;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #fff 0%, var(--blue-glow) 40%, var(--purple-mana) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp .8s .7s ease forwards;
+    position: relative;
+  }
+
+  .hero-rank .glitch-layer {
+    position: absolute; top: 0; left: 0; width: 100%;
+    background: linear-gradient(135deg, var(--red-danger) 0%, var(--purple-gate) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: glitch 4s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    opacity: .6;
+  }
+
+  @keyframes glitch {
+    0%,90%,100% { transform: none; opacity: 0; }
+    91% { transform: skewX(-2deg) translateX(-3px); opacity: .6; }
+    93% { transform: skewX(2deg) translateX(3px); opacity: .6; }
+    95% { transform: skewX(-1deg) translateX(-2px); opacity: .4; }
+    97% { transform: none; opacity: 0; }
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    font-weight: 300;
+    letter-spacing: 6px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-top: 16px;
+    opacity: 0;
+    animation: fadeUp .6s 1s ease forwards;
+  }
+  .hero-subtitle span { color: var(--gold-system); font-weight: 600; }
+
+  .hero-desc {
+    max-width: 600px;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin: 32px auto 0;
+    opacity: 0;
+    animation: fadeUp .6s 1.2s ease forwards;
+  }
+
+  .hero-cta {
+    display: flex; gap: 20px; margin-top: 48px;
+    opacity: 0; animation: fadeUp .6s 1.5s ease forwards;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bg-void);
+    background: linear-gradient(135deg, var(--blue-core), var(--purple-gate));
+    border: none;
+    padding: 16px 40px;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: transform .2s;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: var(--shadow-blue);
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: rgba(255,255,255,0.15);
+    transform: skewX(-20deg);
+    transition: left .5s;
+  }
+  .btn-primary:hover::after { left: 140%; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(26,111,255,0.5); }
+
+  .btn-secondary {
+    font-family: 'Orbitron', monospace;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-system);
+    background: transparent;
+    border: 1px solid var(--gold-system);
+    padding: 16px 40px;
+    cursor: none;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: all .3s;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: var(--shadow-gold);
+  }
+  .btn-secondary:hover {
+    background: rgba(212,168,67,0.1);
+    box-shadow: 0 0 30px rgba(212,168,67,0.4);
+    transform: translateY(-2px);
+  }
+
+  /* System notification popup */
+  .system-popup {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-system);
+    padding: 16px 24px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    color: var(--gold-system);
+    z-index: 800;
+    min-width: 280px;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    box-shadow: var(--shadow-gold);
+    animation: popIn .4s ease forwards;
+    display: none;
+  }
+  @keyframes popIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .system-popup .popup-title {
+    color: var(--gold-glow);
+    font-size: .7rem;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .system-popup .popup-body { color: var(--text-primary); font-size: .85rem; line-height: 1.5; }
+  .system-popup .popup-close {
+    position: absolute; top: 8px; right: 12px;
+    color: var(--text-dim); cursor: none; font-size: .8rem;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-gate), transparent);
+    margin: 0;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: 5px;
+    color: var(--cyan-skill);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .section-label::before { content: '◆ '; }
+  .section-label::after { content: ' ◆'; }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text-primary), var(--blue-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-intro {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto 60px;
+    line-height: 1.7;
+  }
+
+  /* ── SERVICES ── */
+  #services { padding: 100px 60px; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border: 1px solid var(--border-gate);
+  }
+
+  .service-card {
+    background: var(--bg-card);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: all .4s;
+    border-right: 1px solid var(--border-gate);
+  }
+  .service-card:last-child { border-right: none; }
+
+  .service-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(26,111,255,0.05), transparent);
+    opacity: 0;
+    transition: opacity .4s;
+  }
+  .service-card:hover::before { opacity: 1; }
+
+  .service-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 2px;
+    transition: width .4s;
+  }
+  .service-card:nth-child(1)::after { background: var(--blue-core); box-shadow: 0 0 10px var(--blue-core); }
+  .service-card:nth-child(2)::after { background: var(--purple-mana); box-shadow: 0 0 10px var(--purple-mana); }
+  .service-card:nth-child(3)::after { background: var(--gold-system); box-shadow: 0 0 10px var(--gold-system); }
+  .service-card:hover::after { width: 100%; }
+
+  .service-card:hover { transform: translateY(-4px); background: var(--bg-panel); }
+
+  .service-icon {
+    width: 64px; height: 64px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .service-icon svg { width: 100%; height: 100%; }
+
+  .service-rank-badge {
+    position: absolute; top: 20px; right: 20px;
+    font-family: 'Orbitron', monospace;
+    font-size: .6rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .badge-s { background: rgba(212,168,67,0.2); color: var(--gold-system); border: 1px solid var(--gold-system); }
+  .badge-a { background: rgba(124,63,255,0.2); color: var(--purple-mana); border: 1px solid var(--purple-mana); }
+  .badge-a2 { background: rgba(0,212,255,0.15); color: var(--cyan-skill); border: 1px solid var(--cyan-skill); }
+
+  .service-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .service-desc {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .service-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-gate);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    transition: all .3s;
+  }
+  .service-card:hover .tag {
+    border-color: rgba(0,212,255,0.3);
+    color: var(--cyan-skill);
+  }
+
+  /* ── STATS / SKILLS ── */
+  #stats { padding: 100px 60px; background: var(--bg-deep); }
+
+  .stats-container {
+    max-width: 1100px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .stats-left .system-window {
+    background: var(--bg-card);
+    border: 1px solid var(--border-system);
+    padding: 32px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    box-shadow: var(--shadow-gold);
+  }
+  .system-window-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: 4px;
+    color: var(--gold-system);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-system);
+  }
+
+  .stat-row {
+    display: flex; align-items: center;
+    margin-bottom: 20px; gap: 16px;
+  }
+  .stat-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    width: 140px; flex-shrink: 0;
+  }
+  .stat-bar-wrap {
+    flex: 1; height: 6px;
+    background: rgba(255,255,255,0.05);
+    position: relative;
+    clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+  }
+  .stat-bar {
+    height: 100%;
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.2,1,0.3,1);
+  }
+  .stat-bar.b1 { background: linear-gradient(90deg, var(--blue-core), var(--cyan-skill)); box-shadow: 0 0 8px var(--cyan-skill); }
+  .stat-bar.b2 { background: linear-gradient(90deg, var(--purple-gate), var(--purple-mana)); box-shadow: 0 0 8px var(--purple-mana); }
+  .stat-bar.b3 { background: linear-gradient(90deg, var(--gold-system), var(--gold-glow)); box-shadow: 0 0 8px var(--gold-glow); }
+  .stat-val {
+    font-family: 'Orbitron', monospace;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    width: 36px; text-align: right;
+  }
+
+  .stats-right { display: flex; flex-direction: column; gap: 20px; }
+
+  .skill-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gate);
+    padding: 24px;
+    position: relative;
+    transition: all .3s;
+    cursor: none;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .skill-card:hover {
+    border-color: var(--blue-core);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-blue);
+  }
+
+  .skill-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .skill-name {
+    font-family: 'Orbitron', monospace;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+  }
+  .skill-level {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    color: var(--cyan-skill);
+    letter-spacing: 2px;
+    background: rgba(0,212,255,0.1);
+    padding: 2px 8px;
+  }
+  .skill-desc { font-size: .9rem; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ── PORTFOLIO ── */
+  #portfolio { padding: 100px 60px; }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .portfolio-item {
+    position: relative; overflow: hidden;
+    aspect-ratio: 16/10;
+    background: var(--bg-card);
+    cursor: none;
+    border: 1px solid var(--border-gate);
+  }
+
+  .portfolio-bg {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .6s;
+  }
+  .portfolio-item:hover .portfolio-bg { transform: scale(1.05); }
+
+  .portfolio-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(2,4,8,0.85), rgba(26,111,255,0.1));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+    opacity: 0;
+    transition: opacity .4s;
+  }
+  .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+
+  .portfolio-type {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: 3px;
+    color: var(--cyan-skill);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .portfolio-name {
+    font-family: 'Orbitron', monospace;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+  }
+
+  /* ── PROCESS ── */
+  #process { padding: 100px 60px; background: var(--bg-deep); }
+
+  .process-steps {
+    max-width: 1000px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 0;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 32px; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--blue-core), var(--purple-mana), var(--gold-system));
+    box-shadow: 0 0 10px rgba(26,111,255,0.3);
+  }
+
+  .step {
+    display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+    padding: 0 20px;
+  }
+  .step-num {
+    width: 64px; height: 64px;
+    border: 2px solid var(--blue-core);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--blue-glow);
+    background: var(--bg-void);
+    box-shadow: var(--shadow-blue);
+    margin-bottom: 24px;
+    position: relative;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    z-index: 2;
+  }
+  .step:nth-child(2) .step-num { border-color: var(--purple-mana); color: var(--purple-mana); box-shadow: var(--shadow-purple); }
+  .step:nth-child(3) .step-num { border-color: var(--cyan-skill); color: var(--cyan-skill); }
+  .step:nth-child(4) .step-num { border-color: var(--gold-system); color: var(--gold-system); box-shadow: var(--shadow-gold); }
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .step-text { font-size: .9rem; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ── CONTACT ── */
+  #contact { padding: 100px 60px; }
+
+  .contact-container {
+    max-width: 700px; margin: 0 auto; text-align: center;
+  }
+
+  .contact-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-system);
+    padding: 60px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+    box-shadow: var(--shadow-gold);
+    margin-top: 40px;
+  }
+
+  .contact-panel::before {
+    content: '◆ OPEN FOR QUESTS ◆';
+    position: absolute; top: -12px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: 4px;
+    color: var(--gold-system);
+    background: var(--bg-void);
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+
+  .contact-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--text-primary), var(--blue-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .contact-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .8rem;
+    color: var(--gold-system);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .contact-links {
+    display: flex; gap: 16px; justify-content: center;
+    flex-wrap: wrap; margin-top: 36px;
+  }
+
+  .contact-link {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 10px 24px;
+    border: 1px solid var(--border-gate);
+    text-transform: uppercase;
+    transition: all .3s;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .contact-link:hover {
+    color: var(--cyan-skill);
+    border-color: var(--cyan-skill);
+    background: rgba(0,212,255,0.05);
+    box-shadow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg-void);
+    border-top: 1px solid var(--border-gate);
+    padding: 32px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+  footer .footer-logo {
+    color: var(--blue-glow);
+    text-shadow: 0 0 10px var(--blue-core);
+  }
+
+  /* ── FADE/SLIDE IN ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SCANLINES ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.03) 0px,
+      rgba(0,0,0,0.03) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+    z-index: 9990;
+  }
+
+  /* ── HEXAGONS BG ── */
+  .hex-bg {
+    position: absolute; top: 0; right: 0;
+    width: 500px; height: 100%;
+    opacity: .04;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* ── FLOATING ORB ── */
+  .hero-orb {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,111,255,0.2) 0%, transparent 70%);
+    animation: orbFloat 8s ease-in-out infinite;
+    pointer-events: none;
+    top: 20%; left: 50%; transform: translate(-50%,-50%);
+  }
+  @keyframes orbFloat {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50% { transform: translate(-50%,-60%) scale(1.1); }
+  }
+
+  .hero-orb-2 {
+    position: absolute;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,63,255,0.15) 0%, transparent 70%);
+    animation: orbFloat 6s ease-in-out infinite reverse;
+    pointer-events: none;
+    top: 60%; left: 70%;
+  }
+
+  /* ── TYPE CURSOR ── */
+  .type-cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--cyan-skill);
+    animation: blink .7s step-end infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ── NOISE OVERLAY ── */
+  .noise {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: .025;
+    z-index: 9991;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 128px 128px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { display: none; }
+    #services, #stats, #portfolio, #process, #contact { padding: 80px 24px; }
+    .stats-container { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .process-steps::before { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="scroll-bar"></div>
+<div class="noise"></div>
+
+<!-- System notification popup -->
+<div class="system-popup" id="popup">
+  <div class="popup-title">▶ System Message</div>
+  <div class="popup-body" id="popup-body">New quest available!</div>
+  <div class="popup-close" onclick="closePopup()">✕</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">S<span>Y</span>STEM<span>//</span>GUILD</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#stats">Abilities</a></li>
+    <li><a href="#portfolio">Works</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-status">● AVAILABLE FOR HIRE</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-orb-2"></div>
+  <div class="system-boot">System initialized // Creative guild online</div>
+  <div class="hero-rank">
+    <span class="glitch-layer" aria-hidden="true">SHADOW<br>CRAFT</span>
+    SHADOW<br>CRAFT
+  </div>
+  <div class="hero-subtitle">
+    <span id="typed-role">Video Editor</span><span class="type-cursor"></span>
+  </div>
+  <p class="hero-desc">
+    An S-Rank creative who bends light, motion, and code to forge digital experiences
+    that make clients level up. From cinematic edits to pixel-perfect web builds.
+  </p>
+  <div class="hero-cta">
+    <a href="#portfolio" class="btn-primary">View My Work</a>
+    <a href="quest.html" class="btn-secondary">Start a Quest</a>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label reveal">Skill Categories</div>
+  <h2 class="section-title reveal">Available Services</h2>
+  <p class="section-intro reveal">Three disciplines. One creative sovereign. Each skill honed to S-Rank through relentless mastery.</p>
+
+  <div class="services-grid reveal">
+    <!-- Video Editing -->
+    <div class="service-card">
+      <div class="service-rank-badge badge-s">S-RANK</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="8,6 56,32 8,58" fill="none" stroke="#1a6fff" stroke-width="2"/>
+          <circle cx="32" cy="32" r="30" stroke="#1a6fff" stroke-width="1" opacity=".3"/>
+          <circle cx="32" cy="32" r="20" stroke="#4d9fff" stroke-width="1" opacity=".2"/>
+          <line x1="8" y1="6" x2="56" y2="32" stroke="#00d4ff" stroke-width="1.5" opacity=".6"/>
+          <circle cx="56" cy="32" r="3" fill="#00d4ff"/>
+        </svg>
+      </div>
+      <div class="service-title">Video Editing</div>
+      <p class="service-desc">Cinematic cuts, color grading, motion graphics, and VFX that transform raw footage into storytelling masterpieces. YouTube, reels, ads — all covered.</p>
+      <div class="service-tags">
+        <span class="tag">Premiere Pro</span>
+        <span class="tag">After Effects</span>
+        <span class="tag">DaVinci</span>
+        <span class="tag">Motion VFX</span>
+      </div>
+    </div>
+
+    <!-- Photo Editing -->
+    <div class="service-card">
+      <div class="service-rank-badge badge-a">A-RANK</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="12" width="56" height="40" rx="2" stroke="#7c3fff" stroke-width="1.5" opacity=".4"/>
+          <circle cx="32" cy="28" r="10" stroke="#a259ff" stroke-width="1.5"/>
+          <circle cx="32" cy="28" r="4" fill="#a259ff" opacity=".6"/>
+          <path d="M4 44 L16 32 L28 40 L40 24 L60 44" stroke="#a259ff" stroke-width="1.5" fill="none"/>
+          <circle cx="48" cy="20" r="4" fill="#7c3fff" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="service-title">Photo Editing</div>
+      <p class="service-desc">Retouching, compositing, color science, and visual manipulation that elevates every frame. Portrait perfection to product photography mastery.</p>
+      <div class="service-tags">
+        <span class="tag">Photoshop</span>
+        <span class="tag">Lightroom</span>
+        <span class="tag">Retouching</span>
+        <span class="tag">Compositing</span>
+      </div>
+    </div>
+
+    <!-- Web Dev -->
+    <div class="service-card">
+      <div class="service-rank-badge badge-a2">A-RANK</div>
+      <div class="service-icon">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="8" width="56" height="40" rx="2" stroke="#d4a843" stroke-width="1.5" opacity=".4"/>
+          <rect x="4" y="8" width="56" height="8" fill="#d4a843" opacity=".1"/>
+          <circle cx="12" cy="12" r="2" fill="#ff3860" opacity=".7"/>
+          <circle cx="20" cy="12" r="2" fill="#d4a843" opacity=".7"/>
+          <circle cx="28" cy="12" r="2" fill="#00d4ff" opacity=".5"/>
+          <path d="M16 32 L22 26 L16 20" stroke="#d4a843" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M30 20 L48 20" stroke="#1a6fff" stroke-width="1.5" opacity=".7"/>
+          <path d="M30 26 L44 26" stroke="#1a6fff" stroke-width="1.5" opacity=".5"/>
+          <path d="M30 32 L40 32" stroke="#1a6fff" stroke-width="1.5" opacity=".3"/>
+          <rect x="12" y="52" width="40" height="4" fill="#d4a843" opacity=".15"/>
+          <rect x="24" y="48" width="16" height="4" fill="#d4a843" opacity=".2"/>
+        </svg>
+      </div>
+      <div class="service-title">Web Development</div>
+      <p class="service-desc">Blazing-fast, beautifully animated websites and apps. From landing pages to full-stack portals — coded with precision and launched to dominate.</p>
+      <div class="service-tags">
+        <span class="tag">React</span>
+        <span class="tag">Next.js</span>
+        <span class="tag">GSAP</span>
+        <span class="tag">Tailwind</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="section-label reveal">Hunter Profile</div>
+  <h2 class="section-title reveal">Ability Stats</h2>
+  <div class="stats-container">
+    <div class="stats-left reveal">
+      <div class="system-window">
+        <div class="system-window-title">◆ STAT WINDOW — S-RANK HUNTER</div>
+
+        <div class="stat-row">
+          <div class="stat-name">Creativity</div>
+          <div class="stat-bar-wrap"><div class="stat-bar b1" data-val="97"></div></div>
+          <div class="stat-val">97</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-name">Precision</div>
+          <div class="stat-bar-wrap"><div class="stat-bar b2" data-val="94"></div></div>
+          <div class="stat-val">94</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-name">Speed</div>
+          <div class="stat-bar-wrap"><div class="stat-bar b1" data-val="89"></div></div>
+          <div class="stat-val">89</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-name">Color Vision</div>
+          <div class="stat-bar-wrap"><div class="stat-bar b3" data-val="99"></div></div>
+          <div class="stat-val">99</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-name">Code Mastery</div>
+          <div class="stat-bar-wrap"><div class="stat-bar b2" data-val="91"></div></div>
+          <div class="stat-val">91</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-name">Client Sync</div>
+          <div class="stat-bar-wrap"><div class="stat-bar b3" data-val="96"></div></div>
+          <div class="stat-val">96</div>
+        </div>
+
+        <div style="margin-top:28px; padding-top:20px; border-top:1px solid rgba(212,168,67,0.2);">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; text-align:center;">
+            <div>
+              <div style="font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:900; color:var(--gold-system);" id="counter-projects">0</div>
+              <div style="font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-top:4px;">Projects</div>
+            </div>
+            <div>
+              <div style="font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:900; color:var(--blue-glow);" id="counter-clients">0</div>
+              <div style="font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-top:4px;">Clients</div>
+            </div>
+            <div>
+              <div style="font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:900; color:var(--purple-mana);" id="counter-years">0</div>
+              <div style="font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; margin-top:4px;">Years</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-right reveal">
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">⚡ SHADOW EDIT</span>
+          <span class="skill-level">MAX LEVEL</span>
+        </div>
+        <p class="skill-desc">Transforms raw footage into high-impact cinematic sequences using advanced color science and motion design.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">🔮 PIXEL ALCHEMY</span>
+          <span class="skill-level">LV.98</span>
+        </div>
+        <p class="skill-desc">Photo manipulation mastery — from beauty retouching to impossible composite scenes forged with precision.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">💻 CODE DOMAIN</span>
+          <span class="skill-level">LV.95</span>
+        </div>
+        <p class="skill-desc">Deploys animated, responsive web experiences with modern frameworks and immersive interactions.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">🎯 DEADLINE HUNTER</span>
+          <span class="skill-level">PASSIVE</span>
+        </div>
+        <p class="skill-desc">Zero missed deadlines. Delivers quality work on time, every time. Communication is legendary-grade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="section-label reveal">Completed Dungeons</div>
+  <h2 class="section-title reveal">Featured Works</h2>
+  <p class="section-intro reveal">Each project is a conquered dungeon. Here are some of the gates I've cleared.</p>
+
+  <div class="portfolio-grid reveal">
+    <!-- Item 1 -->
+    <div class="portfolio-item">
+      <div class="portfolio-bg" style="background: linear-gradient(135deg, #050a1a, #0a1a40);">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="35" stroke="#1a6fff" stroke-width="1" opacity=".4"/>
+          <polygon points="20,15 60,40 20,65" fill="none" stroke="#4d9fff" stroke-width="2"/>
+          <circle cx="60" cy="40" r="6" fill="#00d4ff" opacity=".8"/>
+          <line x1="20" y1="15" x2="20" y2="65" stroke="#1a6fff" stroke-width="1" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-type">Video Edit</div>
+        <div class="portfolio-name">Cinematic Brand Film</div>
+      </div>
+    </div>
+
+    <!-- Item 2 -->
+    <div class="portfolio-item">
+      <div class="portfolio-bg" style="background: linear-gradient(135deg, #0d0520, #1a0840);">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <rect x="10" y="20" width="60" height="40" rx="2" stroke="#7c3fff" stroke-width="1" opacity=".4"/>
+          <circle cx="40" cy="36" r="12" stroke="#a259ff" stroke-width="1.5"/>
+          <circle cx="40" cy="36" r="5" fill="#a259ff" opacity=".7"/>
+          <path d="M10 52 L24 38 L36 46 L52 28 L70 52" stroke="#a259ff" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-type">Photo Edit</div>
+        <div class="portfolio-name">Surreal Fashion Series</div>
+      </div>
+    </div>
+
+    <!-- Item 3 -->
+    <div class="portfolio-item">
+      <div class="portfolio-bg" style="background: linear-gradient(135deg, #0a0d05, #1a2408);">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <rect x="8" y="12" width="64" height="48" rx="3" stroke="#d4a843" stroke-width="1" opacity=".4"/>
+          <rect x="8" y="12" width="64" height="10" fill="#d4a843" opacity=".08"/>
+          <path d="M20 42 L28 32 L20 22" stroke="#d4a843" stroke-width="2" stroke-linecap="round"/>
+          <line x1="34" y1="22" x2="60" y2="22" stroke="#1a6fff" stroke-width="1.5" opacity=".7"/>
+          <line x1="34" y1="30" x2="56" y2="30" stroke="#1a6fff" stroke-width="1.5" opacity=".5"/>
+          <line x1="34" y1="38" x2="50" y2="38" stroke="#1a6fff" stroke-width="1.5" opacity=".3"/>
+        </svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-type">Web Dev</div>
+        <div class="portfolio-name">Animated SaaS Landing</div>
+      </div>
+    </div>
+
+    <!-- Item 4 -->
+    <div class="portfolio-item">
+      <div class="portfolio-bg" style="background: linear-gradient(135deg, #050f1a, #001a2e);">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <polygon points="40,5 75,25 75,55 40,75 5,55 5,25" fill="none" stroke="#00d4ff" stroke-width="1" opacity=".3"/>
+          <polygon points="40,15 65,30 65,50 40,65 15,50 15,30" fill="none" stroke="#1a6fff" stroke-width="1" opacity=".4"/>
+          <circle cx="40" cy="40" r="8" fill="none" stroke="#00d4ff" stroke-width="2"/>
+          <line x1="40" y1="5" x2="40" y2="15" stroke="#00d4ff" stroke-width="1.5"/>
+          <line x1="40" y1="65" x2="40" y2="75" stroke="#00d4ff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-type">Video Edit</div>
+        <div class="portfolio-name">Gaming Montage VFX</div>
+      </div>
+    </div>
+
+    <!-- Item 5 -->
+    <div class="portfolio-item">
+      <div class="portfolio-bg" style="background: linear-gradient(135deg, #150520, #2a0040);">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="32" stroke="#a259ff" stroke-width="1" opacity=".3"/>
+          <circle cx="40" cy="40" r="20" stroke="#7c3fff" stroke-width="1" opacity=".4"/>
+          <circle cx="40" cy="40" r="8" fill="#a259ff" opacity=".4"/>
+          <path d="M40 8 A32 32 0 0 1 72 40" stroke="#a259ff" stroke-width="2" fill="none"/>
+          <circle cx="72" cy="40" r="4" fill="#a259ff"/>
+        </svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-type">Photo Edit</div>
+        <div class="portfolio-name">Album Cover Artwork</div>
+      </div>
+    </div>
+
+    <!-- Item 6 -->
+    <div class="portfolio-item">
+      <div class="portfolio-bg" style="background: linear-gradient(135deg, #0a0800, #201800);">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <rect x="5" y="10" width="70" height="50" rx="3" stroke="#d4a843" stroke-width="1" opacity=".3"/>
+          <rect x="5" y="10" width="70" height="8" fill="#d4a843" opacity=".1"/>
+          <circle cx="12" cy="14" r="2" fill="#ff3860" opacity=".7"/>
+          <circle cx="20" cy="14" r="2" fill="#d4a843" opacity=".7"/>
+          <circle cx="28" cy="14" r="2" fill="#00d4ff" opacity=".5"/>
+          <rect x="14" y="26" width="24" height="26" rx="1" fill="#d4a843" opacity=".08" stroke="#d4a843" stroke-width=".5"/>
+          <rect x="44" y="26" width="24" height="12" rx="1" fill="#1a6fff" opacity=".1" stroke="#1a6fff" stroke-width=".5"/>
+          <rect x="44" y="42" width="24" height="10" rx="1" fill="#7c3fff" opacity=".1" stroke="#7c3fff" stroke-width=".5"/>
+          <rect x="22" y="64" width="36" height="4" fill="#d4a843" opacity=".15"/>
+          <rect x="30" y="60" width="20" height="4" fill="#d4a843" opacity=".2"/>
+        </svg>
+      </div>
+      <div class="portfolio-overlay">
+        <div class="portfolio-type">Web Dev</div>
+        <div class="portfolio-name">E-Commerce Dashboard</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-label reveal">Quest Protocol</div>
+  <h2 class="section-title reveal">How It Works</h2>
+  <p class="section-intro reveal">Every collaboration follows the same proven protocol — from dungeon briefing to legendary delivery.</p>
+
+  <div class="process-steps reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Brief</div>
+      <p class="step-text">Share your vision, goals, and references. The deeper the intel, the stronger the outcome.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Strategy</div>
+      <p class="step-text">A tailored creative strategy is forged, with timeline, tools, and deliverables locked in.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Execute</div>
+      <p class="step-text">Full creative power deployed. Updates shared throughout. No surprises — only progress.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Deliver</div>
+      <p class="step-text">Final files handed off on time with revisions included. Quest complete — client wins.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label reveal">Open Quests</div>
+  <h2 class="section-title reveal">Start a Project</h2>
+
+  <div class="contact-container">
+    <div class="contact-panel reveal">
+      <div class="contact-name">Let's Create</div>
+      <div class="contact-role">S-Rank Creative // Available Now</div>
+      <p style="color:var(--text-secondary); font-size:1rem; line-height:1.8;">
+        Ready to dominate your next project? Whether it's a brand film, a stunning website, or editorial photography — send the quest and let's forge something legendary.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:mvisveshvaran77@gmail.com" class="contact-link">✉ Email Me</a>
+        <a href="https://www.behance.net/visveshvaranm" target="_blank" class="contact-link">⬡ Behance</a>
+        <a href="https://www.instagram.com/_wish_wow/" target="_blank" class="contact-link">◉ Instagram</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SYSTEM // GUILD</div>
+  <div>© 2025 — All rights reserved. Unauthorized copying will trigger the shadow penalty.</div>
+  <div>S-RANK CREATIVE // ONLINE</div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ── SCROLL BAR ──
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('scroll-bar').style.width = pct + '%';
+});
+
+// ── CANVAS PARTICLES ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.size = Math.random() * 1.5 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.alpha = Math.random() * 0.4 + 0.05;
+    const r = Math.random();
+    if (r < 0.4) this.color = `rgba(26,111,255,${this.alpha})`;
+    else if (r < 0.7) this.color = `rgba(124,63,255,${this.alpha})`;
+    else if (r < 0.9) this.color = `rgba(0,212,255,${this.alpha})`;
+    else this.color = `rgba(212,168,67,${this.alpha})`;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+  }
+}
+
+function initParticles() {
+  particles = [];
+  const count = Math.floor((W * H) / 8000);
+  for (let i = 0; i < count; i++) particles.push(new Particle());
+}
+initParticles();
+
+// Draw connections
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(26,111,255,${(1 - dist/100) * 0.06})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ── TYPED ROLE ──
+const roles = ['Video Editor', 'Photo Artist', 'Web Developer', 'Motion Designer', 'Creative Hunter'];
+let rIdx = 0, cIdx = 0, typing = true, delay = 0;
+const el = document.getElementById('typed-role');
+
+function typeLoop() {
+  const current = roles[rIdx];
+  if (typing) {
+    if (cIdx <= current.length) {
+      el.textContent = current.slice(0, cIdx++);
+      setTimeout(typeLoop, 80);
+    } else {
+      delay++;
+      if (delay > 20) { typing = false; delay = 0; }
+      setTimeout(typeLoop, 100);
+    }
+  } else {
+    if (cIdx >= 0) {
+      el.textContent = current.slice(0, cIdx--);
+      setTimeout(typeLoop, 45);
+    } else {
+      rIdx = (rIdx + 1) % roles.length;
+      typing = true;
+      setTimeout(typeLoop, 400);
+    }
+  }
+}
+typeLoop();
+
+// ── REVEAL ON SCROLL ──
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      observer.unobserve(entry.target);
+
+      // Trigger stat bars when stats section is visible
+      if (entry.target.closest('#stats')) {
+        triggerStatBars();
+        triggerCounters();
+      }
+    }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+// ── STAT BARS ──
+let statsDone = false;
+function triggerStatBars() {
+  if (statsDone) return; statsDone = true;
+  document.querySelectorAll('.stat-bar').forEach(bar => {
+    bar.style.width = bar.dataset.val + '%';
+  });
+}
+
+// ── COUNTERS ──
+let countersDone = false;
+function triggerCounters() {
+  if (countersDone) return; countersDone = true;
+  animCount('counter-projects', 120, 1800);
+  animCount('counter-clients', 47, 1600);
+  animCount('counter-years', 5, 1200);
+}
+function animCount(id, target, dur) {
+  const el = document.getElementById(id);
+  const start = Date.now();
+  function tick() {
+    const p = Math.min((Date.now() - start) / dur, 1);
+    el.textContent = Math.floor(p * target);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = target + (id === 'counter-years' ? '+' : '+');
+  }
+  tick();
+}
+
+// ── SYSTEM POPUP ──
+const popups = [
+  { title: '▶ New Quest Available', body: 'A client is seeking an S-Rank video editor for a brand campaign.' },
+  { title: '▶ Skill Upgraded', body: 'Web Development skill has reached Level 95!' },
+  { title: '▶ Achievement Unlocked', body: 'Completed 120+ projects. Title: "Shadow Artisan" earned.' },
+  { title: '▶ System Notice', body: 'All skills active. Available for quests immediately.' },
+];
+let popIdx = 0;
+function showPopup() {
+  const p = popups[popIdx % popups.length];
+  const el = document.getElementById('popup');
+  document.querySelector('#popup .popup-title').textContent = p.title;
+  document.getElementById('popup-body').textContent = p.body;
+  el.style.display = 'block';
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = 'popIn .4s ease forwards';
+  popIdx++;
+  setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+function closePopup() { document.getElementById('popup').style.display = 'none'; }
+setTimeout(showPopup, 2500);
+setInterval(showPopup, 12000);
+
+// ── SMOOTH REVEAL STAGGER ──
+document.querySelectorAll('.service-card').forEach((card, i) => {
+  card.style.transitionDelay = (i * 0.1) + 's';
+});
+document.querySelectorAll('.skill-card').forEach((card, i) => {
+  card.style.transitionDelay = (i * 0.1) + 's';
+});
+</script>
+</body>
+</html>
